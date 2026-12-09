@@ -1,0 +1,126 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "school",
+  "current_academic_year",
+  "current_academic_term",
+  "col_break1",
+  "attendance_lock_days",
+  "min_attendance_pct",
+  "marks_entry_window_days",
+  "sec_rules",
+  "late_fee_per_day",
+  "cash_limit",
+  "col_break2",
+  "compulsory_punjabi_enabled",
+  "bus_female_attendant_mandatory"
+ ],
+ "fields": [
+  {
+   "fieldname": "school",
+   "fieldtype": "Link",
+   "label": "School",
+   "options": "School",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "current_academic_year",
+   "fieldtype": "Link",
+   "label": "Current Academic Year",
+   "options": "Academic Year",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "current_academic_term",
+   "fieldtype": "Link",
+   "label": "Current Academic Term",
+   "options": "Academic Term",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_break1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attendance_lock_days",
+   "fieldtype": "Int",
+   "label": "Attendance Lock (Days)",
+   "default": "30"
+  },
+  {
+   "fieldname": "min_attendance_pct",
+   "fieldtype": "Float",
+   "label": "Min Board Attendance %",
+   "default": "75.0"
+  },
+  {
+   "fieldname": "marks_entry_window_days",
+   "fieldtype": "Int",
+   "label": "Marks Entry Window (Days)",
+   "default": "15"
+  },
+  {
+   "fieldname": "sec_rules",
+   "fieldtype": "Section Break",
+   "label": "Statutory & Regional Policy Rules"
+  },
+  {
+   "fieldname": "late_fee_per_day",
+   "fieldtype": "Currency",
+   "label": "Default Late Fee / Day (\u20b9)",
+   "default": "10.0"
+  },
+  {
+   "fieldname": "cash_limit",
+   "fieldtype": "Currency",
+   "label": "Max Single Cash Limit (s.269ST)",
+   "default": "200000.0"
+  },
+  {
+   "fieldname": "col_break2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "compulsory_punjabi_enabled",
+   "fieldtype": "Check",
+   "label": "Enforce Compulsory Punjabi (Classes 1-10)",
+   "default": "1"
+  },
+  {
+   "fieldname": "bus_female_attendant_mandatory",
+   "fieldtype": "Check",
+   "label": "Safe School Vahan: Require Female Attendant on Bus",
+   "default": "1"
+  }
+ ],
+ "istable": 0,
+ "module": "School ERP",
+ "name": "School Settings",
+ "naming_rule": "Expression",
+ "autoname": "format:SETTING-{school}",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 1,
+   "create": 0,
+   "delete": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

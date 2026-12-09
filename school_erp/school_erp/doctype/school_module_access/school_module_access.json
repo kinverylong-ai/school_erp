@@ -1,0 +1,44 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "module_key",
+  "module_name",
+  "is_enabled"
+ ],
+ "fields": [
+  {
+   "fieldname": "module_key",
+   "fieldtype": "Select",
+   "label": "Module Key",
+   "options": "Hostel\nTransport\nLibrary\nInventory\nHR/Payroll\nOnline Fees\nAdmissions CRM\nExams\nPortal\nSMS\nWhatsApp\nFront Office\nFacilities",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "module_name",
+   "fieldtype": "Data",
+   "label": "Module Name",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_enabled",
+   "fieldtype": "Check",
+   "label": "Enabled",
+   "default": "1",
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "module": "School ERP",
+ "name": "School Module Access",
+ "naming_rule": "Random",
+ "autoname": "hash",
+ "owner": "Administrator",
+ "permissions": [],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

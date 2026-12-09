@@ -1,0 +1,615 @@
+import frappe
+from frappe import _
+from frappe.utils import today, now, flt, cint
+import time
+
+@frappe.whitelist()
+def create_school(
+    school_name,
+    short_code,
+    school_type="Unaided Private",
+    board="CBSE",
+    principal_email=None,
+    principal_name=None,
+    principal_mobile=None,
+    hosting_mode="Shared",
+    site_url=None,
+    affiliation_number="",
+    school_code="",
+    address="",
+    phone="",
+    email=""
+):
+    """
+    SA-07 / SA-08: Complete Idempotent School Provisioning Wizard.
+    Creates School, Clean Company (zero factory clutter), School Departments, Designations,
+    Academic Terms, Fee Categories, Rooms, Holiday List, Letter Head, Settings, 
+    Programs, Sections, Subjects, Education Courses, Principal & Operational Staff Users (Accountant, Teacher, Registrar).
+    """
+    if "System Manager" not in frappe.get_roles() and "Administrator" not in frappe.get_roles():
+        frappe.throw(_("Only Super Admin (System Manager) can provision new schools."), frappe.PermissionError)
+
+    start_time = time.time()
+    short_code = short_code.upper().strip()
+
+    def log_step(step_name, status, msg="", err=""):
+        elapsed = round(time.time() - start_time, 2)
+        has_school = frappe.db.exists("School", school_name)
+        log = frappe.get_doc({
+            "doctype": "Provisioning Log",
+            "school": school_name if has_school else None,
+            "step_name": step_name,
+            "status": status,
+            "log_message": msg,
+            "error_details": err,
+            "execution_time": elapsed
+        })
+        log.insert(ignore_permissions=True)
+        frappe.db.commit()
+
+    # ----------------------------------------------------
+    # Step 1: School Master Record
+    # ----------------------------------------------------
+    school = frappe.get_doc("School", school_name) if frappe.db.exists("School", school_name) else None
+    if not school:
+        school = frappe.get_doc({
+            "doctype": "School",
+            "school_name": school_name,
+            "short_code": short_code,
+            "status": "Provisioning",
+            "school_type": school_type,
+            "board": board,
+            "affiliation_number": affiliation_number,
+            "school_code": school_code,
+            "address": address,
+            "phone": phone,
+            "email": email or principal_email,
+            "series_prefix": f"{short_code}-",
+            "go_live_date": today(),
+            "modules": [
+                {"module_key": "Hostel", "module_name": "Hostel Management", "is_enabled": 1},
+                {"module_key": "Transport", "module_name": "School Transport", "is_enabled": 1},
+                {"module_key": "Library", "module_name": "Library", "is_enabled": 1},
+                {"module_key": "Inventory", "module_name": "Inventory & Assets", "is_enabled": 1},
+                {"module_key": "HR/Payroll", "module_name": "HR & Payroll", "is_enabled": 1},
+                {"module_key": "Online Fees", "module_name": "Online Fee Payment", "is_enabled": 1},
+                {"module_key": "Admissions CRM", "module_name": "Admissions CRM", "is_enabled": 1},
+                {"module_key": "Exams", "module_name": "Exams & Grading", "is_enabled": 1},
+                {"module_key": "Portal", "module_name": "Family & Student Portal", "is_enabled": 1},
+                {"module_key": "SMS", "module_name": "SMS Gateway", "is_enabled": 1},
+                {"module_key": "WhatsApp", "module_name": "WhatsApp Alerts", "is_enabled": 1},
+                {"module_key": "Front Office", "module_name": "Front Office / Visitor", "is_enabled": 1},
+                {"module_key": "Facilities", "module_name": "Facilities & Maintenance", "is_enabled": 1}
+            ]
+        })
+        school.insert(ignore_permissions=True)
+        log_step("1. School Record", "Success", f"School record created: {school_name}")
+    else:
+        log_step("1. School Record", "Skipped", f"School record already exists: {school_name}")
+
+    # ----------------------------------------------------
+    # Step 2: Company Setup & Zero Factory Clutter
+    # ----------------------------------------------------
+    log_step("2. Company Creation", "In Progress", f"Setting up clean company: {school_name}")
+    if not frappe.db.exists("Company", school_name):
+        company = frappe.get_doc({
+            "doctype": "Company",
+            "company_name": school_name,
+            "abbr": short_code,
+            "default_currency": "INR",
+            "country": "India"
+        })
+        company.insert(ignore_permissions=True)
+        school.company = school_name
+        school.save(ignore_permissions=True)
+        log_step("2. Company Creation", "Success", f"Company {school_name} created")
+    else:
+        school.company = school_name
+        school.save(ignore_permissions=True)
+        log_step("2. Company Creation", "Skipped", f"Company {school_name} already exists")
+
+    # Strip factory departments generated by default ERPNext company setup
+    factory_depts = [
+        f"Production - {short_code}", f"Dispatch - {short_code}", f"Marketing - {short_code}",
+        f"Legal - {short_code}", f"Customer Service - {short_code}", f"Purchase - {short_code}",
+        f"Quality - {short_code}", f"Quality Management - {short_code}", f"Operations - {short_code}",
+        f"Sales - {short_code}", f"Research & Development - {short_code}"
+    ]
+    for fd in factory_depts:
+        if frappe.db.exists("Department", fd):
+            try:
+                frappe.delete_doc("Department", fd, ignore_permissions=True, force=True)
+            except Exception:
+                pass
+
+    # School Specific Departments
+    school_depts = [
+        "Academics", "Administration", "Accounts & Finance", "Transport",
+        "Hostel", "Library", "Sports & Co-Curricular", "Examination Cell"
+    ]
+    parent_dept = f"All Departments - {short_code}" if frappe.db.exists("Department", f"All Departments - {short_code}") else None
+    for d in school_depts:
+        d_name = f"{d} - {short_code}"
+        if not frappe.db.exists("Department", d_name):
+            try:
+                dept = frappe.get_doc({
+                    "doctype": "Department",
+                    "department_name": d,
+                    "company": school_name,
+                    "parent_department": parent_dept
+                })
+                dept.insert(ignore_permissions=True)
+            except Exception:
+                pass
+
+    # School Designations
+    school_designations = [
+        "Principal", "Vice Principal", "Headmistress", "PGT", "TGT", "PRT", "NTT",
+        "Accountant", "Registrar", "Librarian", "Transport Supervisor", "Bus Driver",
+        "Lady Attendant", "Lab Assistant", "Sports Coach", "Medical Officer / Nurse"
+    ]
+    for des in school_designations:
+        if not frappe.db.exists("Designation", des):
+            try:
+                doc_des = frappe.get_doc({
+                    "doctype": "Designation",
+                    "designation_name": des
+                })
+                doc_des.insert(ignore_permissions=True)
+            except Exception:
+                pass
+
+    # ----------------------------------------------------
+    # Step 3: School Terms, Fees, Rooms & Holiday Calendar
+    # ----------------------------------------------------
+    log_step("3. School Infrastructure", "In Progress", "Setting up terms, fees, rooms & holiday calendar")
+
+    # Academic Terms
+    t1_title = f"2026-2027 (Term 1 ({short_code}))"
+    if not frappe.db.exists("Academic Term", {"term_name": f"Term 1 ({short_code})"}):
+        frappe.get_doc({
+            "doctype": "Academic Term",
+            "academic_year": "2026-2027",
+            "term_name": f"Term 1 ({short_code})",
+            "term_start_date": "2026-04-01",
+            "term_end_date": "2026-09-30",
+            "school": school_name
+        }).insert(ignore_permissions=True)
+
+    t2_title = f"2026-2027 (Term 2 ({short_code}))"
+    if not frappe.db.exists("Academic Term", {"term_name": f"Term 2 ({short_code})"}):
+        frappe.get_doc({
+            "doctype": "Academic Term",
+            "academic_year": "2026-2027",
+            "term_name": f"Term 2 ({short_code})",
+            "term_start_date": "2026-10-01",
+            "term_end_date": "2027-03-31",
+            "school": school_name
+        }).insert(ignore_permissions=True)
+
+    # Scoped Fee Categories
+    fee_heads = [
+        "Tuition Fee", "Annual Development Fee", "Computer & Smart Class Fee",
+        "Science & Lab Fee", "Transport Fee", "Examination Fee", "Sports Fee"
+    ]
+    for fh in fee_heads:
+        cat_name = f"{fh} - {short_code}"
+        if not frappe.db.exists("Fee Category", cat_name):
+            frappe.get_doc({
+                "doctype": "Fee Category",
+                "category_name": cat_name,
+                "description": f"{fh} for {school_name}",
+                "school": school_name
+            }).insert(ignore_permissions=True)
+
+    # School Rooms
+    rooms = ["Room 101", "Room 102", "Science Lab", "Computer Lab", "Library Hall"]
+    for rm in rooms:
+        r_name = f"{rm} - {short_code}"
+        if not frappe.db.exists("Room", {"room_name": r_name, "school": school_name}):
+            frappe.get_doc({
+                "doctype": "Room",
+                "room_name": r_name,
+                "seating_capacity": 40,
+                "school": school_name
+            }).insert(ignore_permissions=True)
+
+    # School Holiday List
+    hl_name = f"Academic Calendar 2026-2027 - {short_code}"
+    if not frappe.db.exists("Holiday List", hl_name):
+        frappe.get_doc({
+            "doctype": "Holiday List",
+            "holiday_list_name": hl_name,
+            "from_date": "2026-04-01",
+            "to_date": "2027-03-31",
+            "school": school_name
+        }).insert(ignore_permissions=True)
+
+    # School Letterhead
+    lh_name = f"{school_name} Letterhead"
+    if not frappe.db.exists("Letter Head", lh_name):
+        lh = frappe.get_doc({
+            "doctype": "Letter Head",
+            "letter_head_name": lh_name,
+            "school": school_name,
+            "source": "HTML",
+            "is_default": 0,
+            "content": f"""<div style="text-align: center; border-bottom: 2px solid #1a365d; padding-bottom: 10px;">
+                <h2 style="margin: 0; color: #1a365d; font-family: serif; font-size: 24px; font-weight: bold;">{school_name.upper()}</h2>
+                <div style="font-size: 13px; color: #4a5568; margin-top: 4px;">Affiliated to {board} (Affiliation No: {affiliation_number or 'Applied'}, School Code: {school_code or 'N/A'})</div>
+                <div style="font-size: 12px; color: #718096; margin-top: 2px;">{address or 'Punjab, India'} | Phone: {phone or 'N/A'} | Email: {email or principal_email or 'N/A'}</div>
+            </div>"""
+        })
+        lh.insert(ignore_permissions=True)
+        school.letter_head = lh_name
+        school.save(ignore_permissions=True)
+
+    # ----------------------------------------------------
+    # Step 3.5: Seed School Masters from Global Templates
+    # ----------------------------------------------------
+    global_masters = frappe.get_all(
+        "School Master",
+        filters={"school": ["in", ["", None]]},
+        fields=["master_type", "code", "label", "label_pa", "label_hi", "sort_order", "is_default", "parent_value"]
+    )
+    for gm in global_masters:
+        s_code = f"{gm.code}-{short_code}"
+        if not frappe.db.exists("School Master", {"code": s_code, "school": school_name}):
+            try:
+                frappe.get_doc({
+                    "doctype": "School Master",
+                    "school": school_name,
+                    "master_type": gm.master_type,
+                    "code": s_code,
+                    "label": gm.label,
+                    "label_pa": gm.label_pa,
+                    "label_hi": gm.label_hi,
+                    "sort_order": gm.sort_order,
+                    "is_active": 1,
+                    "is_default": gm.is_default,
+                    "parent_value": gm.parent_value
+                }).insert(ignore_permissions=True)
+            except Exception:
+                pass
+
+    # ----------------------------------------------------
+    # Step 3.6: Seed Board Grading Scales per School
+    # ----------------------------------------------------
+    if board == "CBSE":
+        gs_cbse_name = f"CBSE 9-Point Grading Scale - {short_code}"
+        if not frappe.db.exists("Grading Scale", gs_cbse_name):
+            gs_cbse = frappe.get_doc({
+                "doctype": "Grading Scale",
+                "grading_scale_name": gs_cbse_name,
+                "school": school_name,
+                "description": f"Standard CBSE 9-Point Grading System for {school_name}",
+                "intervals": [
+                    {"grade_code": "A1", "threshold": 91.0, "grade_description": "Top 1/8th of passed candidates (91-100%) - Outstanding"},
+                    {"grade_code": "A2", "threshold": 81.0, "grade_description": "Next 1/8th of passed candidates (81-90%) - Excellent"},
+                    {"grade_code": "B1", "threshold": 71.0, "grade_description": "Next 1/8th of passed candidates (71-80%) - Very Good"},
+                    {"grade_code": "B2", "threshold": 61.0, "grade_description": "Next 1/8th of passed candidates (61-70%) - Good"},
+                    {"grade_code": "C1", "threshold": 51.0, "grade_description": "Next 1/8th of passed candidates (51-60%) - Fair"},
+                    {"grade_code": "C2", "threshold": 41.0, "grade_description": "Next 1/8th of passed candidates (41-50%) - Average"},
+                    {"grade_code": "D",  "threshold": 33.0, "grade_description": "Next 1/8th of passed candidates (33-40%) - Pass"},
+                    {"grade_code": "E1", "threshold": 21.0, "grade_description": "Failed candidates (21-32%) - Essential Repeat"},
+                    {"grade_code": "E2", "threshold": 0.0,  "grade_description": "Failed candidates (0-20%) - Essential Repeat"}
+                ]
+            })
+            gs_cbse.insert(ignore_permissions=True)
+            gs_cbse.submit()
+
+        gs_co_name = f"CBSE Co-Scholastic 3-Point Scale - {short_code}"
+        if not frappe.db.exists("Grading Scale", gs_co_name):
+            gs_co = frappe.get_doc({
+                "doctype": "Grading Scale",
+                "grading_scale_name": gs_co_name,
+                "school": school_name,
+                "description": f"CBSE Co-Scholastic 3-Point Scale for {school_name}",
+                "intervals": [
+                    {"grade_code": "A", "threshold": 70.0, "grade_description": "Outstanding"},
+                    {"grade_code": "B", "threshold": 40.0, "grade_description": "Very Good"},
+                    {"grade_code": "C", "threshold": 0.0,  "grade_description": "Fair"}
+                ]
+            })
+            gs_co.insert(ignore_permissions=True)
+            gs_co.submit()
+    else:
+        gs_pseb_name = f"PSEB CCE Grading Scale - {short_code}"
+        if not frappe.db.exists("Grading Scale", gs_pseb_name):
+            gs_pseb = frappe.get_doc({
+                "doctype": "Grading Scale",
+                "grading_scale_name": gs_pseb_name,
+                "school": school_name,
+                "description": f"Standard PSEB CCE Grading System for {school_name}",
+                "intervals": [
+                    {"grade_code": "A+", "threshold": 90.0, "grade_description": "Outstanding (90-100%)"},
+                    {"grade_code": "A",  "threshold": 80.0, "grade_description": "Excellent (80-89%)"},
+                    {"grade_code": "B+", "threshold": 70.0, "grade_description": "Very Good (70-79%)"},
+                    {"grade_code": "B",  "threshold": 60.0, "grade_description": "Good (60-69%)"},
+                    {"grade_code": "C+", "threshold": 50.0, "grade_description": "Fair (50-59%)"},
+                    {"grade_code": "C",  "threshold": 40.0, "grade_description": "Average (40-49%)"},
+                    {"grade_code": "D",  "threshold": 33.0, "grade_description": "Marginal (33-39%)"},
+                    {"grade_code": "E",  "threshold": 0.0,  "grade_description": "Needs Improvement (0-32%)"}
+                ]
+            })
+            gs_pseb.insert(ignore_permissions=True)
+            gs_pseb.submit()
+
+    log_step("3. School Infrastructure", "Success", "Terms, Fees, Rooms, Holiday List, Masters & Grading Scales ready")
+
+    # ----------------------------------------------------
+    # Step 4: Settings & Hosting
+    # ----------------------------------------------------
+    log_step("4. Settings & Hosting", "In Progress", "Configuring School Settings & Hosting Metadata")
+    setting_name = f"SETTING-{school_name}"
+    if not frappe.db.exists("School Settings", setting_name):
+        s_doc = frappe.get_doc({
+            "doctype": "School Settings",
+            "school": school_name,
+            "current_academic_year": "2026-2027",
+            "current_academic_term": t1_title,
+            "attendance_lock_days": 30,
+            "min_attendance_pct": 75.0,
+            "marks_entry_window_days": 15,
+            "late_fee_per_day": 10.0,
+            "cash_limit": 200000.0,
+            "compulsory_punjabi_enabled": 1 if board in ("PSEB", "CBSE") else 0,
+            "bus_female_attendant_mandatory": 1
+        })
+        s_doc.insert(ignore_permissions=True)
+
+    host_name = f"HOST-{school_name}"
+    if not frappe.db.exists("School Hosting", host_name):
+        h_doc = frappe.get_doc({
+            "doctype": "School Hosting",
+            "school": school_name,
+            "hosting_mode": hosting_mode,
+            "provider": "Railway" if hosting_mode == "Shared" else "Other",
+            "site_url": site_url or (frappe.utils.get_url() if hosting_mode == "Shared" else f"https://{short_code.lower()}.schoolplatform.in"),
+            "storage_quota_gb": 10.0,
+            "backup_schedule": "Daily"
+        })
+        h_doc.insert(ignore_permissions=True)
+
+    log_step("4. Settings & Hosting", "Success", "Settings & Hosting metadata active")
+
+    # ----------------------------------------------------
+    # Step 5: Seed Academic Programs, Sections, Subjects & Courses
+    # ----------------------------------------------------
+    log_step("5. Seed Academic Structure", "In Progress", f"Seeding classes, courses, sections & subjects for {board}")
+    
+    # Standard Subjects
+    subjects = [
+        ("Punjabi (Compulsory)", f"{short_code}-PBI", "Compulsory", 1, 1),
+        ("English", f"{short_code}-ENG", "Compulsory", 1, 1),
+        ("Mathematics", f"{short_code}-MTH", "Compulsory", 1, 1),
+        ("Science", f"{short_code}-SCI", "Compulsory", 1, 1),
+        ("Social Studies", f"{short_code}-SST", "Compulsory", 1, 1),
+        ("Hindi", f"{short_code}-HND", "Compulsory", 1, 1),
+        ("Computer & AI", f"{short_code}-CAI", "Compulsory", 1, 1),
+        ("Physical Education & Sports", f"{short_code}-PED", "Co-Scholastic", 1, 1),
+        ("Art & Craft", f"{short_code}-ART", "Co-Scholastic", 0, 1)
+    ]
+    for s_name, s_code, s_type, take_ex, in_rep in subjects:
+        sub_id = f"{school_name}-{s_code}"
+        if not frappe.db.exists("Subject", sub_id):
+            frappe.get_doc({
+                "doctype": "Subject",
+                "school": school_name,
+                "subject_name": s_name,
+                "subject_code": s_code,
+                "subject_type": s_type,
+                "board": board,
+                "take_exam": take_ex,
+                "show_in_report_card": in_rep,
+                "take_attendance": 1
+            }).insert(ignore_permissions=True)
+
+        # Create synced Education Course doctype for assessment tools
+        c_title = f"{s_name} - {short_code}"
+        if not frappe.db.exists("Course", c_title):
+            frappe.get_doc({
+                "doctype": "Course",
+                "course_name": c_title,
+                "school": school_name
+            }).insert(ignore_permissions=True)
+
+    classes = [
+        ("Nursery", "Pre-Primary"), ("LKG", "Pre-Primary"), ("UKG", "Pre-Primary"),
+        ("Class 1", "Primary"), ("Class 2", "Primary"), ("Class 3", "Primary"),
+        ("Class 4", "Primary"), ("Class 5", "Primary"), ("Class 6", "Middle"),
+        ("Class 7", "Middle"), ("Class 8", "Middle"), ("Class 9", "Secondary"),
+        ("Class 10", "Secondary"), ("Class 11 Science", "Senior Secondary"),
+        ("Class 11 Commerce", "Senior Secondary"), ("Class 11 Humanities", "Senior Secondary"),
+        ("Class 12 Science", "Senior Secondary"), ("Class 12 Commerce", "Senior Secondary"),
+        ("Class 12 Humanities", "Senior Secondary")
+    ]
+    
+    for c_name, wing in classes:
+        prog_name = f"{c_name} - {short_code}"
+        if not frappe.db.exists("Program", prog_name):
+            prog = frappe.get_doc({
+                "doctype": "Program",
+                "program_name": prog_name,
+                "program_abbreviation": f"{short_code}-{c_name.replace(' ', '')}",
+                "school": school_name
+            })
+            # Link courses
+            for s_name, _, _, _, _ in subjects:
+                prog.append("courses", {"course": f"{s_name} - {short_code}", "required": 1})
+            prog.insert(ignore_permissions=True)
+
+        sec_name = f"{school_name}-{prog_name}-A"
+        if not frappe.db.exists("Section", sec_name):
+            frappe.get_doc({
+                "doctype": "Section",
+                "school": school_name,
+                "program": prog_name,
+                "section_name": "A",
+                "capacity": 40,
+                "wing": wing
+            }).insert(ignore_permissions=True)
+
+        sg_name = f"{c_name} - Section A - {short_code}"
+        if not frappe.db.exists("Student Group", sg_name):
+            try:
+                frappe.get_doc({
+                    "doctype": "Student Group",
+                    "student_group_name": sg_name,
+                    "group_based_on": "Batch",
+                    "program": prog_name,
+                    "batch": "Section A",
+                    "academic_year": "2026-2027",
+                    "academic_term": t1_title,
+                    "school": school_name,
+                    "max_strength": 40
+                }).insert(ignore_permissions=True)
+            except Exception:
+                pass
+
+    log_step("5. Seed Academic Structure", "Success", f"Programs, Sections, Subjects & Courses ready for {school_name}")
+
+    # ----------------------------------------------------
+    # Step 6: Principal & Operational Staff Users (Accountant, Teacher, Registrar)
+    # ----------------------------------------------------
+    log_step("6. Staff Users Provisioning", "In Progress", f"Setting up Principal & school staff users")
+
+    from frappe.utils.password import update_password
+
+    # 6.1 Principal User
+    if principal_email:
+        user = frappe.get_doc("User", principal_email) if frappe.db.exists("User", principal_email) else None
+        if not user:
+            user = frappe.get_doc({
+                "doctype": "User",
+                "email": principal_email,
+                "first_name": principal_name or "Principal",
+                "mobile_no": principal_mobile,
+                "send_welcome_email": 0,
+                "user_type": "System User",
+                "roles": [
+                    {"role": "Principal"},
+                    {"role": "Education Manager"},
+                    {"role": "Academics User"},
+                    {"role": "Desk User"}
+                ]
+            })
+            user.insert(ignore_permissions=True)
+            import os
+            update_password(principal_email, frappe.conf.get("school_default_password") or os.environ.get("SCHOOL_PROVISION_PASSWORD") or frappe.generate_hash(length=16))
+        else:
+            existing_roles = [r.role for r in user.roles]
+            for r in ["Principal", "Education Manager", "Academics User", "Desk User"]:
+                if r not in existing_roles:
+                    user.append("roles", {"role": r})
+            user.save(ignore_permissions=True)
+
+        school.principal_user = principal_email
+        school.save(ignore_permissions=True)
+
+        for doctype_allow, val in [("School", school_name), ("Company", school_name)]:
+            if not frappe.db.exists("User Permission", {"user": principal_email, "allow": doctype_allow, "for_value": val}):
+                frappe.get_doc({
+                    "doctype": "User Permission",
+                    "user": principal_email,
+                    "allow": doctype_allow,
+                    "for_value": val,
+                    "is_default": 1
+                }).insert(ignore_permissions=True)
+
+    # 6.2 Operational Staff Users
+    staff_roles_specs = [
+        ("accounts", "Accountant", ["Accounts User", "Desk User"], None),
+        ("teacher", "Teacher", ["Instructor", "Employee", "Desk User"], None),
+        ("registrar", "Registrar", ["Academics User", "Desk User"], None)
+    ]
+    for role_prefix, role_title, u_roles, default_pwd in staff_roles_specs:
+        user_email = f"{role_prefix}.{short_code.lower()}@qaschool.edu.in"
+        user_name = f"{role_title} ({short_code})"
+        u_doc = frappe.get_doc("User", user_email) if frappe.db.exists("User", user_email) else None
+        if not u_doc:
+            u_doc = frappe.get_doc({
+                "doctype": "User",
+                "email": user_email,
+                "first_name": user_name,
+                "send_welcome_email": 0,
+                "user_type": "System User",
+                "roles": [{"role": r} for r in u_roles]
+            })
+            u_doc.insert(ignore_permissions=True)
+            import os
+            update_password(user_email, default_pwd or frappe.conf.get("school_default_password") or os.environ.get("SCHOOL_PROVISION_PASSWORD") or frappe.generate_hash(length=16))
+
+        # Scoped User Permission on School & Company
+        for doctype_allow, val in [("School", school_name), ("Company", school_name)]:
+            if not frappe.db.exists("User Permission", {"user": user_email, "allow": doctype_allow, "for_value": val}):
+                frappe.get_doc({
+                    "doctype": "User Permission",
+                    "user": user_email,
+                    "allow": doctype_allow,
+                    "for_value": val,
+                    "is_default": 1
+                }).insert(ignore_permissions=True)
+
+        # Instructor record for Teacher
+        if role_prefix == "teacher":
+            inst_name = f"{user_name}"
+            if not frappe.db.exists("Instructor", {"instructor_name": inst_name, "school": school_name}):
+                frappe.get_doc({
+                    "doctype": "Instructor",
+                    "instructor_name": inst_name,
+                    "school": school_name
+                }).insert(ignore_permissions=True)
+
+    log_step("6. Staff Users Provisioning", "Success", f"Principal, Accountant, Teacher & Registrar provisioned with scoped permissions")
+
+    # ----------------------------------------------------
+    # Step 7: Activate School
+    # ----------------------------------------------------
+    school.status = "Active"
+    school.save(ignore_permissions=True)
+    frappe.db.commit()
+
+    total_time = round(time.time() - start_time, 2)
+    log_step("7. Provisioning Complete", "Success", f"School {school_name} fully operational in {total_time}s")
+
+    return {
+        "status": "success",
+        "school": school_name,
+        "short_code": short_code,
+        "company": school.company,
+        "principal_user": school.principal_user,
+        "execution_time_seconds": total_time
+    }
+
+
+@frappe.whitelist()
+def open_school(school_name, reason="Administrative Inspection"):
+    """
+    SA-07: Open School Impersonation.
+    Allows Super Admin to open and inspect a school as its Principal user.
+    """
+    if "System Manager" not in frappe.get_roles() and "Administrator" not in frappe.get_roles():
+        frappe.throw(_("Only Super Admin can access Open School impersonation."), frappe.PermissionError)
+
+    school = frappe.get_doc("School", school_name)
+    if not school.principal_user:
+        frappe.throw(_("School {0} does not have a designated Principal user.").format(school_name))
+
+    log = frappe.get_doc({
+        "doctype": "Provisioning Log",
+        "school": school_name,
+        "step_name": "Super Admin Open School Access",
+        "status": "Success",
+        "log_message": f"Super Admin ({frappe.session.user}) accessed school via impersonation. Reason: {reason}",
+        "execution_time": 0.0
+    })
+    log.insert(ignore_permissions=True)
+    frappe.db.commit()
+
+    return {
+        "status": "success",
+        "target_user": school.principal_user,
+        "school": school_name,
+        "redirect_url": "/app"
+    }

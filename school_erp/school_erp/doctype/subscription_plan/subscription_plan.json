@@ -1,0 +1,93 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "plan_name",
+  "price_model",
+  "price_per_unit",
+  "col_break1",
+  "student_limit",
+  "user_limit",
+  "storage_limit_gb",
+  "trial_days",
+  "included_modules"
+ ],
+ "fields": [
+  {
+   "fieldname": "plan_name",
+   "fieldtype": "Data",
+   "label": "Plan Name",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "price_model",
+   "fieldtype": "Select",
+   "label": "Pricing Model",
+   "options": "Per Student Per Year\nFlat Monthly\nFlat Annual\nPer Module",
+   "default": "Per Student Per Year",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "price_per_unit",
+   "fieldtype": "Currency",
+   "label": "Price Per Unit (\u20b9)",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_break1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "student_limit",
+   "fieldtype": "Int",
+   "label": "Student Limit",
+   "default": "1000",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "user_limit",
+   "fieldtype": "Int",
+   "label": "User / Staff Limit",
+   "default": "100"
+  },
+  {
+   "fieldname": "storage_limit_gb",
+   "fieldtype": "Float",
+   "label": "Storage Limit (GB)",
+   "default": "25.0"
+  },
+  {
+   "fieldname": "trial_days",
+   "fieldtype": "Int",
+   "label": "Trial Days",
+   "default": "14"
+  },
+  {
+   "fieldname": "included_modules",
+   "fieldtype": "Small Text",
+   "label": "Included Modules (Comma-separated)"
+  }
+ ],
+ "istable": 0,
+ "module": "School ERP",
+ "name": "Subscription Plan",
+ "naming_rule": "By fieldname",
+ "autoname": "field:plan_name",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

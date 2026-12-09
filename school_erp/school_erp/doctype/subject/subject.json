@@ -1,0 +1,117 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "school",
+  "subject_name",
+  "subject_code",
+  "course",
+  "col_break1",
+  "subject_type",
+  "board",
+  "take_exam",
+  "show_in_report_card",
+  "take_attendance"
+ ],
+ "fields": [
+  {
+   "fieldname": "school",
+   "fieldtype": "Link",
+   "label": "School",
+   "options": "School",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "subject_name",
+   "fieldtype": "Data",
+   "label": "Subject Name",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "subject_code",
+   "fieldtype": "Data",
+   "label": "Subject Code",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "course",
+   "fieldtype": "Link",
+   "label": "Course (Underlying Academic Course)",
+   "options": "Course"
+  },
+  {
+   "fieldname": "col_break1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "subject_type",
+   "fieldtype": "Select",
+   "label": "Subject Type",
+   "options": "Compulsory\nElective\nOptional\nCo-Scholastic\nVocational",
+   "default": "Compulsory",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "board",
+   "fieldtype": "Select",
+   "label": "Board Applicability",
+   "options": "All\nCBSE\nPSEB\nICSE",
+   "default": "All"
+  },
+  {
+   "fieldname": "take_exam",
+   "fieldtype": "Check",
+   "label": "Assessable (Exams)",
+   "default": "1"
+  },
+  {
+   "fieldname": "show_in_report_card",
+   "fieldtype": "Check",
+   "label": "Show in Report Card",
+   "default": "1"
+  },
+  {
+   "fieldname": "take_attendance",
+   "fieldtype": "Check",
+   "label": "Subject-wise Attendance",
+   "default": "1"
+  }
+ ],
+ "istable": 0,
+ "module": "School ERP",
+ "name": "Subject",
+ "naming_rule": "Expression",
+ "autoname": "format:{school}-{subject_code}",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0
+  },
+  {
+   "role": "Academics User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

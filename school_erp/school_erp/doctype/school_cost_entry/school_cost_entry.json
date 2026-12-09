@@ -1,0 +1,88 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "month",
+  "school",
+  "cost_type",
+  "amount",
+  "col_break1",
+  "allocation_rule",
+  "source_server",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "month",
+   "fieldtype": "Date",
+   "label": "Cost Month",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "school",
+   "fieldtype": "Link",
+   "label": "School",
+   "options": "School",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "cost_type",
+   "fieldtype": "Select",
+   "label": "Cost Type",
+   "options": "Server\nStorage\nDB\nSMS\nWhatsApp\nEmail\nGateway Fees\nDomain/SSL\nSupport",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "amount",
+   "fieldtype": "Currency",
+   "label": "Amount (\u20b9)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_break1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "allocation_rule",
+   "fieldtype": "Select",
+   "label": "Allocation Rule",
+   "options": "Direct\nShared-Equal\nShared-per-Student\nShared-per-GB",
+   "default": "Direct"
+  },
+  {
+   "fieldname": "source_server",
+   "fieldtype": "Link",
+   "label": "Source Server",
+   "options": "Platform Server"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes / Invoice Ref"
+  }
+ ],
+ "istable": 0,
+ "module": "School ERP",
+ "name": "School Cost Entry",
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

@@ -1,0 +1,171 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "school",
+  "hosting_mode",
+  "provider",
+  "server",
+  "col_break1",
+  "site_url",
+  "subdomain",
+  "custom_domain",
+  "ssl_expiry",
+  "sec_storage",
+  "db_name",
+  "db_size_mb",
+  "col_break2",
+  "storage_used_gb",
+  "storage_quota_gb",
+  "sec_backup",
+  "backup_schedule",
+  "backup_location",
+  "col_break3",
+  "last_backup_on",
+  "last_restore_test_on",
+  "ftp_sftp_details"
+ ],
+ "fields": [
+  {
+   "fieldname": "school",
+   "fieldtype": "Link",
+   "label": "School",
+   "options": "School",
+   "reqd": 1,
+   "unique": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "hosting_mode",
+   "fieldtype": "Select",
+   "label": "Hosting Mode",
+   "options": "Shared\nDedicated Site\nSchool's Own Hoster\nOn-Premise",
+   "default": "Shared",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "provider",
+   "fieldtype": "Select",
+   "label": "Provider",
+   "options": "Railway\nAWS\nDigitalOcean\nHetzner\nLinode\nOn-Premise\nOther",
+   "default": "Railway"
+  },
+  {
+   "fieldname": "server",
+   "fieldtype": "Link",
+   "label": "Platform Server",
+   "options": "Platform Server"
+  },
+  {
+   "fieldname": "col_break1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "site_url",
+   "fieldtype": "Data",
+   "label": "Site URL",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "subdomain",
+   "fieldtype": "Data",
+   "label": "Subdomain"
+  },
+  {
+   "fieldname": "custom_domain",
+   "fieldtype": "Data",
+   "label": "Custom Domain"
+  },
+  {
+   "fieldname": "ssl_expiry",
+   "fieldtype": "Date",
+   "label": "SSL Expiry Date"
+  },
+  {
+   "fieldname": "sec_storage",
+   "fieldtype": "Section Break",
+   "label": "Storage & Database Metrics"
+  },
+  {
+   "fieldname": "db_name",
+   "fieldtype": "Data",
+   "label": "DB Name"
+  },
+  {
+   "fieldname": "db_size_mb",
+   "fieldtype": "Float",
+   "label": "DB Size (MB)"
+  },
+  {
+   "fieldname": "col_break2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "storage_used_gb",
+   "fieldtype": "Float",
+   "label": "Storage Used (GB)"
+  },
+  {
+   "fieldname": "storage_quota_gb",
+   "fieldtype": "Float",
+   "label": "Storage Quota (GB)",
+   "default": "10.0"
+  },
+  {
+   "fieldname": "sec_backup",
+   "fieldtype": "Section Break",
+   "label": "Backup & Disaster Recovery"
+  },
+  {
+   "fieldname": "backup_schedule",
+   "fieldtype": "Select",
+   "label": "Backup Schedule",
+   "options": "Daily\nWeekly\nMonthly\nManual",
+   "default": "Daily"
+  },
+  {
+   "fieldname": "backup_location",
+   "fieldtype": "Data",
+   "label": "Backup Destination"
+  },
+  {
+   "fieldname": "col_break3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "last_backup_on",
+   "fieldtype": "Datetime",
+   "label": "Last Backup Timestamp"
+  },
+  {
+   "fieldname": "last_restore_test_on",
+   "fieldtype": "Date",
+   "label": "Last Restore Test Date"
+  },
+  {
+   "fieldname": "ftp_sftp_details",
+   "fieldtype": "Password",
+   "label": "Credentials / Access Keys"
+  }
+ ],
+ "istable": 0,
+ "module": "School ERP",
+ "name": "School Hosting",
+ "naming_rule": "Expression",
+ "autoname": "format:HOST-{school}",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

@@ -1,0 +1,19 @@
+[project]
+name = "school_erp"
+authors = [
+    { name = "Delhi Public Academy", email = "admin@delhipublicacademy.edu.in"}
+]
+description = "School ERP Custom App for CBSE and PSEB Indian Schools"
+requires-python = ">=3.10"
+readme = "README.md"
+version = "0.0.1"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.bench.frappe-dependencies]
+frappe = ">=15.0.0,<16.0.0"
+erpnext = ">=15.0.0,<16.0.0"
+education = ">=15.0.0,<16.0.0"

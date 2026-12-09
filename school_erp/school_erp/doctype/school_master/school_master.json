@@ -1,0 +1,119 @@
+{
+ "creation": "2026-11-09 08:00:00.000000",
+ "docstatus": 0,
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "master_type",
+  "school",
+  "code",
+  "label",
+  "col_break1",
+  "label_pa",
+  "label_hi",
+  "sort_order",
+  "is_active",
+  "is_default",
+  "parent_value"
+ ],
+ "fields": [
+  {
+   "fieldname": "master_type",
+   "fieldtype": "Link",
+   "label": "Master Type",
+   "options": "Master Type",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "school",
+   "fieldtype": "Link",
+   "label": "School (Blank = Global Default)",
+   "options": "School",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "code",
+   "fieldtype": "Data",
+   "label": "Code / Identifier",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "label",
+   "fieldtype": "Data",
+   "label": "Display Label (English)",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "col_break1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "label_pa",
+   "fieldtype": "Data",
+   "label": "Label in Punjabi (Gurmukhi)"
+  },
+  {
+   "fieldname": "label_hi",
+   "fieldtype": "Data",
+   "label": "Label in Hindi"
+  },
+  {
+   "fieldname": "sort_order",
+   "fieldtype": "Int",
+   "label": "Sort Order",
+   "default": "0"
+  },
+  {
+   "fieldname": "is_active",
+   "fieldtype": "Check",
+   "label": "Active",
+   "default": "1",
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Default Selection"
+  },
+  {
+   "fieldname": "parent_value",
+   "fieldtype": "Data",
+   "label": "Parent / Dependent Value"
+  }
+ ],
+ "istable": 0,
+ "module": "School ERP",
+ "name": "School Master",
+ "naming_rule": "Autoincrement",
+ "autoname": "autoincrement",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 1
+  },
+  {
+   "role": "Principal",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "delete": 0
+  },
+  {
+   "role": "Academics User",
+   "read": 1,
+   "write": 0,
+   "create": 0,
+   "delete": 0
+  }
+ ],
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "track_changes": 1
+}

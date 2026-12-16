@@ -32,7 +32,7 @@ bench --site your-site.localhost migrate
 
 ## Case Study & Architecture Notes
 
-Detailed multi-school architecture notes and UAT results (`453/453` automated Playwright checks across a 19-student seeded 3-campus staging baseline) are documented in the [CBSE/PSEB multi-school Frappe ERP case study](https://www.gurdharam.com/blog/cbse-pseb-multi-school-frappe-erp) and [EduCore multi-school ERP specs](https://www.gurdharam.com/products/candreva).
+Built and validated out of Bathinda and Sri Muktsar Sahib, Punjab, India for CBSE and PSEB school trusts across Malwa. Detailed multi-school architecture notes and UAT results (`453/453` automated Playwright checks across a 19-student seeded 3-campus staging baseline) are documented in the [CBSE/PSEB multi-school Frappe ERP case study](https://www.gurdharam.com/blog/cbse-pseb-multi-school-frappe-erp), [EduCore multi-school ERP specs](https://www.gurdharam.com/products/candreva), and our regional engineering notes for [Bathinda, Punjab](https://www.gurdharam.com/blog/web-developer-bathinda-punjab) and [Sri Muktsar Sahib, Punjab](https://www.gurdharam.com/blog/web-developer-sri-muktsar-sahib-punjab).
 
 ## License
 

@@ -1,8 +1,8 @@
 app_name = "school_erp"
 app_title = "School ERP"
-app_publisher = "Delhi Public Academy"
-app_description = "CBSE/PSEB School ERP Customisations"
-app_email = "admin@delhipublicacademy.edu.in"
+app_publisher = "Gurdharam Enterprise"
+app_description = "Multi-school CBSE and PSEB isolation app for Frappe 15, ERPNext 15, and Frappe Education 15."
+app_email = "kinverylong-ai@users.noreply.github.com"
 app_license = "mit"
 
 # Override DocType Classes

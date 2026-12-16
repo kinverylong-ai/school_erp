@@ -1,9 +1,9 @@
 [project]
 name = "school_erp"
 authors = [
-    { name = "Delhi Public Academy", email = "admin@delhipublicacademy.edu.in"}
+    { name = "Gurdharam Enterprise", email = "kinverylong-ai@users.noreply.github.com"}
 ]
-description = "School ERP Custom App for CBSE and PSEB Indian Schools"
+description = "Multi-school CBSE and PSEB isolation app for Frappe 15, ERPNext 15, and Frappe Education 15."
 requires-python = ">=3.10"
 readme = "README.md"
 version = "0.0.1"
